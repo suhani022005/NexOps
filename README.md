@@ -15,23 +15,28 @@ Explore the NexOps interface and its core engineering operations modules.
 All application screenshots are available in the [`docs/screenshots`](docs/screenshots/) folder for easy access.
 
 ### 1. Login & Authentication
-![NexOps Login](docs/screenshots/login.png)
+
+![NexOps Login](docs/screenshots/login.PNG)
 
 ### 2. Dashboard Overview
-![NexOps Dashboard](https://github.com/user-attachments/assets/29b9832f-474e-4c98-a600-b7914c881b79)
+
+![NexOps Dashboard](docs/screenshots/overview.PNG)
 
 ### 3. Project Hub
-![Projects](docs/screenshots/projects.png)
+
+![Projects](docs/screenshots/projects.PNG)
 
 ### 4. Deployment Center
-![Deployments](docs/screenshots/deployments.png)
+
+![Deployments](docs/screenshots/deployments.PNG)
 
 ### 5. Infrastructure Monitoring
-![Infrastructure Monitoring](docs/screenshots/infrastructure.png)
+
+![Infrastructure Monitoring](docs/screenshots/infrastructure.PNG)
 
 ### 6. Incident Center
-![Incident Management](docs/screenshots/incidents.png)
 
+![Incident Management](docs/screenshots/incidents.PNG)
 ## Why NexOps?
 
 Engineering teams often use separate tools to track projects, deployments, service health, and incidents. This can make operational information difficult to manage in one place.
