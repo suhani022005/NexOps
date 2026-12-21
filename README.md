@@ -123,40 +123,26 @@ The backend is the authorization boundary; frontend visibility alone is not reli
 
 ---
 
-## Application Architecture
+## 🏗️ Application Architecture
 
-NexOps follows a modular monolith architecture with separate frontend, backend, and monitoring-agent workspaces.
+NexOps follows a **Modular Monolith Architecture** with separate frontend, backend, and monitoring-agent workspaces.
 
-```text
-                 NEXOPS APPLICATION
-                         |
-          +--------------+--------------+
-          |                             |
-     React Frontend                 Express API
-       (Vite)                         |
-          |                  +--------+--------+
-          |                  |        |        |
-     Axios API Client      Auth   Projects  Operations
-          |                  |        |        |
-          |               Incidents  Dashboard |
-          |                                     |
-          +-------------------+-----------------+
-                              |
-                         MongoDB
-                              |
-                    Monitoring Workflows
-                              |
-                +-------------+-------------+
-                |                           |
-          Local Collector             Standalone Agent
-                |                           |
-                +-------------+-------------+
-                              |
-                     Central Ingestion API
-                              |
-                     Metric Persistence
-```
+The architecture consists of a React frontend, Express REST API, MongoDB database, and centralized monitoring workflows supporting both local metric collection and standalone remote monitoring agents.
 
+### Architecture Diagram
+
+![NexOps Application Architecture](docs/nexops-architecture.png)
+
+### Core Components
+
+- **Frontend:** React.js (Vite) with Axios-based API communication.
+- **Backend:** Node.js and Express.js with modular authentication, project, deployment, incident, and operations modules.
+- **Authentication:** JWT-based authentication, password hashing, and role-based authorization.
+- **Database:** MongoDB for application data, service information, and monitoring metric storage.
+- **Monitoring:** Embedded Local Collector and Standalone Monitoring Agents for host-level telemetry.
+- **Ingestion:** Central Ingestion API for securely receiving monitoring metrics from registered agents.
+- **Service Health:** Independent HTTP/HTTPS health checks for monitoring configured service endpoints.
+- **Persistence:** MongoDB storage for metric readings, service health information, and monitoring status.
 ### Repository Structure
 
 ```text
