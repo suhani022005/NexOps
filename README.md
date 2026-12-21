@@ -8,24 +8,29 @@ Built with the **MERN stack** — MongoDB, Express.js, React.js, and Node.js.
 
 ---
 
-## Application Preview
+## 📸 Application Preview
 
-<!-- Add genuine application screenshots to docs/screenshots/ before submission. -->
+Explore the NexOps interface and its core engineering operations modules.
 
-| Dashboard | Projects |
-|---|---|
-| ![Dashboard]<img width="1920" height="892" alt="image" src="https://github.com/user-attachments/assets/29b9832f-474e-4c98-a600-b7914c881b79" />
- | ![Projects](docs/screenshots/projects.png) |
+All application screenshots are available in the [`docs/screenshots`](docs/screenshots/) folder for easy access.
 
-| Deployments | Infrastructure |
-|---|---|
-| ![Deployments](docs/screenshots/deployments.png) | ![Infrastructure](docs/screenshots/infrastructure.png) |
+### 1. Login & Authentication
+![NexOps Login](docs/screenshots/login.png)
 
-| Incident Management |
-|---|
-| ![Incidents](docs/screenshots/incidents.png) |
+### 2. Dashboard Overview
+![NexOps Dashboard](https://github.com/user-attachments/assets/29b9832f-474e-4c98-a600-b7914c881b79)
 
----
+### 3. Project Hub
+![Projects](docs/screenshots/projects.png)
+
+### 4. Deployment Center
+![Deployments](docs/screenshots/deployments.png)
+
+### 5. Infrastructure Monitoring
+![Infrastructure Monitoring](docs/screenshots/infrastructure.png)
+
+### 6. Incident Center
+![Incident Management](docs/screenshots/incidents.png)
 
 ## Why NexOps?
 
