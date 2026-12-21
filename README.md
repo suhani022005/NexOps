@@ -37,6 +37,9 @@ All application screenshots are available in the [`docs/screenshots`](docs/scree
 ### 6. Incident Center
 
 ![Incident Management](docs/screenshots/incidents.PNG)
+
+---
+
 ## Why NexOps?
 
 Engineering teams often use separate tools to track projects, deployments, service health, and incidents. This can make operational information difficult to manage in one place.
@@ -49,6 +52,8 @@ NexOps brings these workflows together with:
 - Host-level infrastructure telemetry and independent service health checks.
 - Incident creation, assignment, investigation, and resolution.
 - Role-based authentication and authorization.
+
+---
 
 ## Key Features
 
@@ -115,6 +120,8 @@ The backend is the authorization boundary; frontend visibility alone is not reli
 | Validation | Zod |
 | Host monitoring | systeminformation |
 | Development tools | Git, GitHub, VS Code, Code0 |
+
+---
 
 ## Application Architecture
 
@@ -189,6 +196,8 @@ NexOps/
 └── README.md
 ```
 
+---
+
 ## Getting Started
 
 ### Prerequisites
@@ -257,6 +266,8 @@ npm run build
 npm audit
 ```
 
+---
+
 ## Authentication Workflow
 
 1. Register the first account through `POST /api/v1/auth/register`.
@@ -265,7 +276,7 @@ npm audit
 4. The backend returns a JWT and safe user profile.
 5. Subsequent users are created by an Admin through `POST /api/v1/auth/users`.
 
-Supported roles:
+**Supported roles:**
 
 | Role | Access |
 |---|---|
@@ -276,17 +287,21 @@ Supported roles:
 
 The backend validates roles on protected routes.
 
+---
+
 ## Infrastructure Monitoring Design
 
 NexOps distinguishes between two separate monitoring concerns:
 
 **Host telemetry**
+
 - CPU utilization.
 - Memory utilization.
 - Disk utilization.
 - Hostname and monitoring-agent status.
 
 **Service health**
+
 - Configured HTTP/HTTPS endpoint checks.
 - HTTP status.
 - Response time.
@@ -305,9 +320,11 @@ Services can be explicitly assigned to monitoring agents. Services without a rea
 
 The multi-agent architecture and workflows have been implemented, but acceptance testing across two real physical hosts has not yet been completed. This is an explicitly documented verification limitation.
 
+---
+
 ## API Overview
 
-Base path: `/api/v1`
+**Base path:** `/api/v1`
 
 | Module | Example endpoints |
 |---|---|
@@ -325,11 +342,13 @@ Base path: `/api/v1`
 
 Protected endpoints require a bearer JWT and enforce server-side authorization.
 
+---
+
 ## Testing and Quality
 
 The project includes automated backend and monitoring-agent tests, input validation, authorization checks, and error-handling coverage.
 
-Verification commands:
+**Verification commands:**
 
 ```bash
 npm test
@@ -342,6 +361,8 @@ The project has undergone iterative debugging and regression testing during deve
 
 Automated tests do not replace live browser testing, MongoDB integration testing, or a two-real-host acceptance test.
 
+---
+
 ## Security Considerations
 
 - Passwords are hashed using bcrypt.
@@ -351,6 +372,8 @@ Automated tests do not replace live browser testing, MongoDB integration testing
 - Agent ingestion authenticates the sending agent.
 - Health-check requests include private-network and redirect protections.
 - Environment secrets are excluded from version control.
+
+---
 
 ## AI-Assisted Development — Code0
 
@@ -400,6 +423,8 @@ The following five activities document its actual use:
 
 **Development approach:** Code0 assisted with implementation and debugging, while code review, testing, workflow verification, and understanding the final implementation remained part of the development process.
 
+---
+
 ## Known Limitations
 
 - Two-real-host monitoring acceptance testing is pending.
@@ -410,6 +435,8 @@ The following five activities document its actual use:
 - The backend follows a modular monolith architecture rather than microservices.
 - Automated tests do not replace complete live end-to-end and MongoDB integration testing.
 
+---
+
 ## Future Enhancements
 
 - Complete multi-host acceptance testing.
@@ -418,13 +445,15 @@ The following five activities document its actual use:
 - Expand monitoring integrations.
 - Add more comprehensive end-to-end and database integration tests.
 
+---
+
 ## Author
 
 **Suhani Nimbalkar**
 
 B.E. Information Technology
 
-GitHub: https://github.com/suhani022005
+GitHub: [suhani022005](https://github.com/suhani022005)
 
 ## Project Repository
 
