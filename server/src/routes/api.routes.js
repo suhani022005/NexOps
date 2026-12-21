@@ -4,6 +4,8 @@ import authRouter from '../modules/auth/auth.routes.js'
 import projectRouter from '../modules/projects/project.routes.js'
 import operationsRouter from '../modules/operations/operations.routes.js'
 import incidentRouter from '../modules/incidents/incident.routes.js'
+import dashboardRouter from '../modules/dashboard/dashboard.routes.js'
+import agentIngestionRouter from '../modules/operations/agent-ingestion.routes.js'
 
 const apiRouter = Router()
 
@@ -22,6 +24,8 @@ apiRouter.get('/health', (_request, response) => {
 })
 
 apiRouter.use('/', operationsRouter)
+apiRouter.use('/', agentIngestionRouter)
 apiRouter.use('/incidents', incidentRouter)
+apiRouter.use('/dashboard', dashboardRouter)
 
 export default apiRouter

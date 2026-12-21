@@ -125,8 +125,9 @@ test mode.
 - `PATCH|DELETE /api/v1/projects/repositories/:id` updates or removes repository
   metadata for Admin or Engineer users.
 
-The Projects page provides project list/create/detail actions, repository
-creation, and repository removal according to the signed-in role.
+The Projects page provides API-backed project search, status filtering,
+creation, editing, and archiving, plus repository viewing, creation, editing,
+and removal according to the signed-in role.
 
 ## Deployments and infrastructure
 
@@ -141,8 +142,11 @@ creation, and repository removal according to the signed-in role.
 - `POST /api/v1/services/:id/metrics` records CPU, memory, storage, and
   optional response-time values for Admin or Operator users.
 
-The Infrastructure page explicitly identifies all infrastructure readings as
-demo data. NexOps does not connect to a cloud provider or claim live telemetry.
+Infrastructure supports genuine host CPU, memory, and disk readings from the
+embedded local collector or a registered standalone agent. Central HTTP health
+checks monitor each configured service endpoint independently. Legacy manual
+metric submissions remain available and must not be presented as host telemetry.
+NexOps does not connect directly to a cloud provider.
 
 ## Incidents
 
@@ -175,11 +179,12 @@ but cannot update lifecycle fields.
 - `server/` — Express API, environment validation, MongoDB connection, and API routes
 - `.env.example` — local server configuration template; keep real `.env` values private
 
-The frontend is organized by feature. The API is a modular monolith; domain
-models and workflows are added in later milestones. No external provider
-integration or live infrastructure monitoring is configured in this foundation.
+The frontend is organized by feature. The API is a modular monolith. Live
+infrastructure monitoring supports embedded local collection, registered agents,
+and centralized endpoint checks. Two-real-host acceptance testing is not yet
+verified; see the multi-agent monitoring section.
 
-## Demo walkthrough
+## Local walkthrough
 
 No screenshots are committed. Capture them locally while following this flow:
 
@@ -191,20 +196,110 @@ No screenshots are committed. Capture them locally while following this flow:
 5. Create or open a project, then add a repository.
 6. Record a deployment in Development, Staging, or Production and update its
    status.
-7. Open Infrastructure and add a service. POST CPU, memory, storage, and
-   optional response-time sample readings to that service, then select the
-   service to view the chart.
+7. Open Infrastructure and add a service with a real health-check URL. For
+   local host readings, keep `MONITORING_MODE=local`; for a remote host, register
+   and assign a standalone agent as described below. Legacy manual metric
+   submissions can still be used, but they are not genuine host telemetry.
 8. Create an incident, assign it, move it through the lifecycle, and save
    resolution notes. Refresh the page and confirm the notes remain visible.
 
 Suggested screenshots are the dashboard, Projects, Deployments,
-Infrastructure, and Incidents views. Do not present simulated infrastructure
-metrics as live monitoring.
+Infrastructure, and Incidents views. Do not present manual/demo metrics as live
+host monitoring.
+
+## Multi-agent monitoring
+
+NexOps separates host telemetry from service health:
+
+- Host CPU, memory, and disk readings come only from a registered monitoring agent.
+- Central NexOps health checks discover each service with a configured HTTP or HTTPS
+  URL independently.
+- Health-check response time and HTTP status are stored with the service.
+- An agent is assigned explicitly by the registered `monitoringAgentId`.
+- A service with no real health URL and no assigned agent remains Not Monitored.
+
+### Central mode
+
+Set `MONITORING_MODE=central` on the NexOps server to disable embedded host metric
+collection. The central server continues to run service health checks. Generate
+an agent from the authenticated Admin/Operator API:
+
+```powershell
+$headers = @{ Authorization = "Bearer $token" }
+Invoke-RestMethod -Method Post `
+  -Uri "https://nexops.example.com/api/v1/monitoring/agents" `
+  -Headers $headers `
+  -ContentType "application/json" `
+  -Body '{"agentId":"api-host-1","hostname":"api-host-1"}'
+```
+
+The response contains a credential once. Store it only on that host:
+
+```powershell
+$env:NEXOPS_AGENT_ID = "api-host-1"
+$env:NEXOPS_AGENT_CREDENTIAL = "<credential-from-registration>"
+$env:NEXOPS_INGEST_URL = "https://nexops.example.com"
+npm start --workspace=agent
+```
+
+Use TLS for the central URL and the ingest endpoint. Rotate or revoke an agent
+through `/api/v1/monitoring/agents/:agentId/rotate` or
+`/api/v1/monitoring/agents/:agentId/revoke`. Rotation and revocation are
+Admin/Operator operations and the raw credential is never returned by list/status
+APIs or stored in monitoring records.
+
+Assign a service in the Infrastructure form by selecting a registered agent. The
+backend verifies the agent exists and is enabled. Clearing the assignment removes
+that service's host-agent mapping; it does not create or delete metrics.
+
+`HEALTH_CHECK_BLOCK_PRIVATE_NETWORKS=true` blocks private, loopback and
+link-local destinations unless the exact hostname is listed in
+`HEALTH_CHECK_TRUSTED_PRIVATE_HOSTS`. The template explicitly trusts local
+loopback hosts for the existing localhost health URL; add only hostnames you
+control. Cloud metadata destinations are blocked even when a hostname is trusted.
+Each redirect is checked again, DNS is resolved before the request, and the
+connection is pinned to the validated IP. Do not disable private-network blocking
+for production.
+
+### Troubleshooting
+
+- **Agent authentication fails:** confirm the agent ID and current credential,
+  verify the agent is enabled, and rotate its credential if it was lost. A
+  rotated credential replaces the previous one and is shown only once.
+- **Agent is stale/disconnected:** confirm the agent process is running, its
+  collection interval is reasonable, the central URL is reachable over TLS, and
+  the host clock is within `AGENT_TIMESTAMP_SKEW_MS`.
+- **Health check is blocked:** check the configured URL and redirect targets.
+  Add an exact trusted hostname only when it is a legitimate private endpoint;
+  metadata destinations remain blocked.
+- **Duplicate local host readings:** use one collector per machine. When using a
+  standalone agent for a host, keep the central API in `MONITORING_MODE=central`
+  if it runs on that same host.
+
+### Two-host acceptance test
+
+1. Start MongoDB and NexOps with `MONITORING_MODE=central`.
+2. Register and obtain credentials for two agents on two real hosts.
+3. Start the standalone agent package on host A and host B.
+4. Assign agent A only to service A and agent B only to service B.
+5. Configure real health URLs for both services.
+6. Verify each dashboard/latest/history request reports host values and hostname
+   from the corresponding agent only.
+7. Verify response time and HTTP status differ independently for the two services.
+8. Retry the same agent cycle ID and confirm the MongoDB collection contains one
+   canonical system reading for that agent/cycle pair.
+9. Leave Payment API without a real URL and explicit agent assignment, and verify
+   it remains Not Monitored.
+10. Stop or revoke an agent and verify Stale/Disconnected behavior without removing
+    legacy records or breaking the existing latest/history fallback.
 
 ## Honest limitations
 
-- Infrastructure readings are seeded or manually submitted demo data; NexOps
-  does not connect to AWS, Azure, GCP, Kubernetes, or CI/CD providers.
+- Legacy manual/demo metric submission remains available for backward
+  compatibility and is not presented as host telemetry.
+- Multi-host operation is implemented but has not yet passed a two-real-host
+  acceptance test; do not claim that acceptance test has passed.
+- NexOps does not connect to AWS, Azure, GCP, or Kubernetes providers directly.
 - No live incident alert delivery, email, web socket updates, or external
   monitoring ingestion is configured.
 - The implementation is a modular monolith rather than microservices.

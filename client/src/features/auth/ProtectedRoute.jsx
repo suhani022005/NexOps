@@ -7,8 +7,8 @@ export function ProtectedRoute({ roles }) {
 
   if (loading) {
     return (
-      <main className="grid min-h-screen place-items-center bg-slate-50">
-        <p className="text-sm text-slate-500">Loading NexOps...</p>
+      <main className="grid min-h-screen place-items-center bg-[#09090B]">
+        <p role="status" className="text-sm text-zinc-500">Loading NexOps...</p>
       </main>
     )
   }

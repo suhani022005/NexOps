@@ -13,6 +13,19 @@ const envSchema = z.object({
   CLIENT_ORIGIN: z.string().url().default('http://localhost:5173'),
   JWT_SECRET: z.string().min(32).optional(),
   JWT_EXPIRES_IN: z.string().default('1h'),
+  METRICS_COLLECTION_INTERVAL_MS: z.coerce.number().int().min(1000).default(15000),
+  HEALTH_CHECK_INTERVAL_MS: z.coerce.number().int().min(1000).default(30000),
+  HEALTH_CHECK_TIMEOUT_MS: z.coerce.number().int().min(100).max(60000).default(5000),
+  METRICS_RETENTION_DAYS: z.coerce.number().int().min(1).max(365).default(30),
+  MONITORING_SERVICE_ID: z.string().trim().optional(),
+  MONITORING_AGENT_ID: z.string().trim().min(1).default('nexops-local-agent'),
+  MONITORING_MODE: z.enum(['local', 'central']).default('local'),
+  AGENT_TIMESTAMP_SKEW_MS: z.coerce.number().int().min(1000).max(86400000).default(300000),
+  HEALTH_CHECK_BLOCK_PRIVATE_NETWORKS: z.enum(['true', 'false']).default('true')
+    .transform((value) => value === 'true'),
+  HEALTH_CHECK_TRUSTED_PRIVATE_HOSTS: z.string()
+    .default('localhost,127.0.0.1,::1')
+    .transform((value) => value.split(',').map((host) => host.trim().toLowerCase()).filter(Boolean)),
 })
 
 const configuredEnv = envSchema.parse({
