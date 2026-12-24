@@ -2,7 +2,7 @@
 
 **A full-stack engineering operations platform for managing projects, deployments, infrastructure health, and incidents from one unified workspace.**
 
-NexOps helps software teams organize engineering operations through a centralized dashboard. It brings project and repository management, deployment tracking, infrastructure monitoring, and incident lifecycle management into a single application.
+NexOps helps software teams organize engineering operations through a centralized dashboard. It brings project and repository management, deployment tracking, infrastructure monitoring, incident lifecycle management, and user administration into a single application.
 
 Built with the **MERN stack** — MongoDB, Express.js, React.js, and Node.js.
 
@@ -38,6 +38,10 @@ All application screenshots are available in the [`docs/screenshots`](docs/scree
 
 ![Incident Management](docs/screenshots/incidents.PNG)
 
+### 7. User Management
+
+![User Management](docs/screenshots/users.PNG)
+
 ---
 
 ## Why NexOps?
@@ -51,6 +55,7 @@ NexOps brings these workflows together with:
 - Deployment status tracking across environments.
 - Host-level infrastructure telemetry and independent service health checks.
 - Incident creation, assignment, investigation, and resolution.
+- Admin-controlled user management.
 - Role-based authentication and authorization.
 
 ---
@@ -100,9 +105,22 @@ NexOps separates host-level metrics from individual service health, avoiding the
 - Role-based access control.
 - Server-side authorization for protected operations.
 - Admin, Engineer, Operator, and Viewer roles.
-- Admin-controlled user creation and management through the API.
+- Admin-controlled user creation and management through the User Management dashboard.
 
 The backend is the authorization boundary; frontend visibility alone is not relied upon for security.
+
+### 6. User Management
+
+- Dedicated user management dashboard accessible only to Admin users.
+- View registered users and their account information.
+- Create user accounts with name, email, password, and assigned role.
+- Assign supported roles: Admin, Engineer, Operator, and Viewer.
+- Update user roles.
+- Activate or deactivate user accounts.
+- Display loading, empty, success, and error states.
+- Protect user management routes and API operations with role-based authorization.
+
+**Note:** User accounts are currently created by an Admin through the dashboard.
 
 ---
 
@@ -112,54 +130,58 @@ The backend is the authorization boundary; frontend visibility alone is not reli
 |---|---|
 | Frontend | React 19, Vite 8 |
 | Styling | Tailwind CSS |
-| Data visualization | Recharts |
-| HTTP client | Axios |
+| Data Visualization | Recharts |
+| HTTP Client | Axios |
 | Backend | Node.js, Express 5 |
 | Database | MongoDB, Mongoose |
 | Authentication | JWT, bcrypt |
 | Validation | Zod |
-| Host monitoring | systeminformation |
-| Development tools | Git, GitHub, VS Code, Code0 |
+| Host Monitoring | systeminformation |
+| Development Tools | Git, GitHub, VS Code, Code0 |
 
 ---
 
 ## Application Architecture
 
 NexOps follows a modular monolith architecture with separate frontend, backend, and monitoring-agent workspaces.
-```
-                 NEXOPS APPLICATION
-                         |
-          +--------------+--------------+
-          |                             |
-     React Frontend                 Express API
-       (Vite)                         |
-          |                  +--------+--------+
-          |                  |        |        |
-     Axios API Client      Auth   Projects  Operations
-          |                  |        |        |
-          |               Incidents  Dashboard |
-          |                                     |
-          +-------------------+-----------------+
-                              |
+
+```text
+                    NEXOPS APPLICATION
+                           |
+             +-------------+-------------+
+             |                           |
+        React Frontend                Express API
+           (Vite)                        |
+             |                  +--------+--------+
+       Axios API Client         |        |        |
+             |                 Auth   Projects  Operations
+             |                  |        |        |
+             |                Users  Incidents Dashboard
+             |                           |
+             +-------------+-------------+
+                           |
                          MongoDB
-                              |
-                    Monitoring Workflows
-                              |
-                +-------------+-------------+
-                |                           |
-          Local Collector             Standalone Agent
-                |                           |
-                +-------------+-------------+
-                              |
-                     Central Ingestion API
-                              |
-                     Metric Persistence
+                           |
+                  Monitoring Workflows
+                           |
+              +------------+------------+
+              |                         |
+        Local Collector           Standalone Agent
+              |                         |
+              +------------+------------+
+                           |
+                 Central Ingestion API
+                           |
+                   Metric Persistence
 ```
 
-### Repository Structure
+---
+
+## Repository Structure
 
 ```text
 NexOps/
+│
 ├── agent/
 │   ├── src/
 │   │   └── agent.js
@@ -169,8 +191,10 @@ NexOps/
 ├── client/
 │   └── src/
 │       ├── app/
+│       │   └── AppShell.jsx
 │       ├── features/
 │       │   ├── auth/
+│       │   │   └── UserManagementPage.jsx
 │       │   ├── dashboard/
 │       │   ├── projects/
 │       │   ├── operations/
@@ -188,6 +212,9 @@ NexOps/
 │       │   └── operations/
 │       ├── routes/
 │       └── ...
+│
+├── docs/
+│   └── screenshots/
 │
 ├── .env.example
 ├── package.json
@@ -220,7 +247,9 @@ npm install
 
 ### 3. Configure environment variables
 
-Copy the example configuration:
+Copy the example configuration.
+
+**PowerShell:**
 
 ```powershell
 Copy-Item .env.example .env
@@ -248,11 +277,11 @@ npm run dev
 
 Default local addresses:
 
-| Application | URL |
+| Service | URL |
 |---|---|
-| React frontend | http://localhost:5173 |
+| React Frontend | http://localhost:5173 |
 | Express API | http://localhost:5000 |
-| API health | http://localhost:5000/api/v1/health |
+| API Health | http://localhost:5000/api/v1/health |
 
 ### Other useful commands
 
@@ -263,6 +292,7 @@ npm test
 npm run lint
 npm run build
 npm audit
+npm test --workspace=agent
 ```
 
 ---
@@ -273,9 +303,11 @@ npm audit
 2. The first registered account becomes the initial Admin.
 3. Sign in through the application.
 4. The backend returns a JWT and safe user profile.
-5. Subsequent users are created by an Admin through `POST /api/v1/auth/users`.
+5. The Admin can open the User Management page.
+6. Subsequent users are created by an Admin through `POST /api/v1/auth/users`.
+7. Admins can update user roles and activate or deactivate accounts.
 
-**Supported roles:**
+### Supported Roles
 
 | Role | Access |
 |---|---|
@@ -290,23 +322,23 @@ The backend validates roles on protected routes.
 
 ## Infrastructure Monitoring Design
 
-NexOps distinguishes between two separate monitoring concerns:
+NexOps distinguishes between two separate monitoring concerns.
 
-**Host telemetry**
+### Host Telemetry
 
 - CPU utilization.
 - Memory utilization.
 - Disk utilization.
 - Hostname and monitoring-agent status.
 
-**Service health**
+### Service Health
 
 - Configured HTTP/HTTPS endpoint checks.
 - HTTP status.
 - Response time.
 - Persisted service health state.
 
-### Monitoring modes
+### Monitoring Modes
 
 - **Local mode:** The embedded collector measures the machine running NexOps.
 - **Central mode:** The embedded collector is disabled, and registered standalone agents send host readings to the central ingestion API.
@@ -315,7 +347,7 @@ Standalone agents use individual credentials. Credentials are stored hashed on t
 
 Services can be explicitly assigned to monitoring agents. Services without a real health-check URL or agent assignment remain Not Monitored.
 
-### Multi-host testing limitation
+### Multi-Host Testing Limitation
 
 The multi-agent architecture and workflows have been implemented, but acceptance testing across two real physical hosts has not yet been completed. This is an explicitly documented verification limitation.
 
@@ -323,9 +355,9 @@ The multi-agent architecture and workflows have been implemented, but acceptance
 
 ## API Overview
 
-**Base path:** `/api/v1`
+Base path: `/api/v1`
 
-| Module | Example endpoints |
+| Module | Example Endpoints |
 |---|---|
 | Authentication | `/auth/register`, `/auth/login`, `/auth/me` |
 | Users | `/auth/users` |
@@ -334,7 +366,7 @@ The multi-agent architecture and workflows have been implemented, but acceptance
 | Deployments | `/deployments` |
 | Services | `/services` |
 | Metrics | `/services/:id/metrics` |
-| Monitoring agents | `/monitoring/agents` |
+| Monitoring Agents | `/monitoring/agents` |
 | Incidents | `/incidents` |
 | Dashboard | `/dashboard/overview` |
 | Health | `/health` |
@@ -347,7 +379,7 @@ Protected endpoints require a bearer JWT and enforce server-side authorization.
 
 The project includes automated backend and monitoring-agent tests, input validation, authorization checks, and error-handling coverage.
 
-**Verification commands:**
+### Verification Commands
 
 ```bash
 npm test
@@ -367,6 +399,7 @@ Automated tests do not replace live browser testing, MongoDB integration testing
 - Passwords are hashed using bcrypt.
 - JWT secrets are supplied through environment variables.
 - Protected API routes enforce authentication and role authorization.
+- User management operations are restricted to Admin users.
 - Monitoring-agent credentials are hashed and excluded from ordinary responses.
 - Agent ingestion authenticates the sending agent.
 - Health-check requests include private-network and redirect protections.
@@ -378,7 +411,7 @@ Automated tests do not replace live browser testing, MongoDB integration testing
 
 Code0, the required VS Code AI development extension, was used as a development assistant throughout the project.
 
-The following five activities document its actual use:
+The following activities document its actual use.
 
 ### 1. Application Planning and Modular Development
 
@@ -420,6 +453,14 @@ The following five activities document its actual use:
 
 **Outcome:** Implemented centralized monitoring support with explicit limitations documented for uncompleted two-host acceptance testing.
 
+### 6. Admin User Management
+
+**How Code0 helped:** Assisted with implementing the Admin-only User Management frontend, including user listing, account creation, role updates, and account activation/deactivation controls.
+
+**Independent verification:** Reviewed the frontend route protection, Admin-only navigation visibility, API integration, lint results, and production build output. Live API and browser interaction testing remains to be completed.
+
+**Outcome:** Added a dedicated Admin-only dashboard for managing user accounts while retaining existing backend authorization and role definitions.
+
 **Development approach:** Code0 assisted with implementation and debugging, while code review, testing, workflow verification, and understanding the final implementation remained part of the development process.
 
 ---
@@ -431,6 +472,7 @@ The following five activities document its actual use:
 - Deployment records do not represent execution of an external CI/CD pipeline.
 - Legacy manual metric submission remains available for backward compatibility and is not genuine host telemetry.
 - Live incident alert delivery, email notifications, and WebSocket updates are not implemented.
+- Automated email invitations and email-based account activation are not implemented.
 - The backend follows a modular monolith architecture rather than microservices.
 - Automated tests do not replace complete live end-to-end and MongoDB integration testing.
 
@@ -440,6 +482,7 @@ The following five activities document its actual use:
 
 - Complete multi-host acceptance testing.
 - Add live incident notifications.
+- Implement secure email-based user invitations and account activation.
 - Integrate external CI/CD providers.
 - Expand monitoring integrations.
 - Add more comprehensive end-to-end and database integration tests.
@@ -458,6 +501,4 @@ GitHub: [suhani022005](https://github.com/suhani022005)
 
 [https://github.com/suhani022005/NexOps](https://github.com/suhani022005/NexOps)
 
----
-
-*Built as a practical MERN-stack engineering operations project for the Frigga Cloud Labs Software Developer Intern technical assessment.*
+Built as a practical MERN-stack engineering operations project for the Frigga Cloud Labs Software Developer Intern technical assessment.
