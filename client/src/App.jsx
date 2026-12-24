@@ -7,6 +7,7 @@ import { ProjectsPage } from './features/projects/ProjectsPage.jsx'
 import { DeploymentsPage } from './features/operations/DeploymentsPage.jsx'
 import { InfrastructurePage } from './features/operations/InfrastructurePage.jsx'
 import { IncidentsPage } from './features/incidents/IncidentsPage.jsx'
+import { UserManagementPage } from './features/auth/UserManagementPage.jsx'
 
 export default function App() {
   return (
@@ -32,6 +33,9 @@ export default function App() {
               path="incidents"
               element={<IncidentsPage />}
             />
+            <Route element={<ProtectedRoute roles={['Admin']} />}>
+              <Route path="users" element={<UserManagementPage />} />
+            </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Route>

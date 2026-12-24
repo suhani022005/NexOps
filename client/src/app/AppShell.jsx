@@ -29,6 +29,12 @@ const navigation = [
     to: '/incidents',
     icon: <path d="M12 3 2.8 19h18.4L12 3Zm0 5.5v5m0 2.5v.1" />,
   },
+  {
+    label: 'User management',
+    to: '/users',
+    adminOnly: true,
+    icon: <path d="M16 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2m12-13a4 4 0 1 1-8 0 4 4 0 0 1 8 0Zm2 5h4m-2-2v4" />,
+  },
 ]
 
 function Brand() {
@@ -49,13 +55,15 @@ function Brand() {
   )
 }
 
-function Navigation({ onNavigate }) {
+function Navigation({ onNavigate, user }) {
   return (
     <nav aria-label="Main navigation" className="space-y-1">
       <p className="mb-3 px-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-zinc-600">
         Workspace
       </p>
-      {navigation.map((item) => (
+      {navigation
+        .filter((item) => !item.adminOnly || user?.role === 'Admin')
+        .map((item) => (
         <NavLink
           key={item.to}
           end={item.to === '/'}
@@ -83,7 +91,7 @@ function Navigation({ onNavigate }) {
           </svg>
           {item.label}
         </NavLink>
-      ))}
+        ))}
     </nav>
   )
 }
@@ -181,7 +189,7 @@ export function AppShell() {
           </button>
         </div>
 
-        <Navigation onNavigate={() => setMobileOpen(false)} />
+        <Navigation onNavigate={() => setMobileOpen(false)} user={user} />
 
         <div className="mt-auto border-t border-white/[0.07] px-2 pt-4">
           <div className="rounded-lg border border-white/[0.06] bg-[#18181B]/70 px-3 py-3">
